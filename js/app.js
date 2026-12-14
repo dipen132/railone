@@ -7,11 +7,41 @@ document.addEventListener("DOMContentLoaded", () => {
     lucide.createIcons();
   }
 
+  // 1b. Dynamic Dates (Valid From = Today, Valid Upto = Next Month - 1 day, matching UTS monthly pass)
+  const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const formatDMY = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+
+  const now = new Date();
+  const validFromDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const targetMonthIndex = validFromDate.getMonth() + 1;
+  let validUptoDate = new Date(validFromDate.getFullYear(), targetMonthIndex, validFromDate.getDate() - 1);
+  if (validUptoDate.getMonth() !== targetMonthIndex % 12) {
+    validUptoDate = new Date(validFromDate.getFullYear(), targetMonthIndex + 1, 0);
+  }
+
+  const validFromStr = formatDMY(validFromDate);
+  const validUptoStr = formatDMY(validUptoDate);
+  const bookedOnStr = `${validFromStr} 07:25`;
+  const bookingDateDisplay = `${pad2(validFromDate.getDate())} ${MONTHS_SHORT[validFromDate.getMonth()]} ${validFromDate.getFullYear()}, 07:25`;
+
+  const bookingDateEl = document.getElementById("booking-date-value");
+  if (bookingDateEl) bookingDateEl.textContent = bookingDateDisplay;
+
+  const bookedOnEl = document.getElementById("booked-on-value");
+  if (bookedOnEl) bookedOnEl.textContent = bookedOnStr;
+
+  const validFromEl = document.getElementById("valid-from-value");
+  if (validFromEl) validFromEl.textContent = validFromStr;
+
+  const validUptoEl = document.getElementById("valid-upto-value");
+  if (validUptoEl) validUptoEl.textContent = validUptoStr;
+
   // 2. High-Density Dynamic QR Code Generator (200px)
   const qrContainer = document.getElementById("qrcode");
   if (qrContainer && window.QRCode) {
     new QRCode(qrContainer, {
-      text: "UTS:X53JEHL010|Dipen Dixit Modi|ANKLESHWAR JN.-SURAT|270.00|30/10/2026-29/11/2026|GIXPM8699J",
+      text: `UTS:X53JEHL010|Dipen Dixit Modi|ANKLESHWAR JN.-SURAT|270.00|${validFromStr}-${validUptoStr}|GIXPM8699J`,
       width: 200,
       height: 200,
       colorDark: "#000000",
